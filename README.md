@@ -52,4 +52,4 @@ SquadBuilder is a lightweight, zero-dependency web app that lets football fans, 
 
 ## License
 
-MIT
+All rights reserved. This project is not open source. Do not copy, distribute, or use without permission from the author.
