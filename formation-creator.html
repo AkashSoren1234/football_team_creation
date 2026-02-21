@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SquadBuilder – Create Your Formation</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;600;700&family=Barlow+Condensed:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pitch: #2d6a34;
+    --pitch-dark: #1e4d26;
+    --accent: #e8ff48;
+    --accent2: #ff4848;
+    --bg: #0e1117;
+    --bg2: #161b25;
+    --card: #1e2535;
+    --border: #2e3a50;
+    --text: #e8edf5;
+    --text-muted: #7a8aa0;
+    --white: #ffffff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Barlow', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 32px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .logo span { color: var(--white); }
+
+  .header-actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .btn {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 9px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #0e1117;
+  }
+
+  .btn-primary:hover { background: #d4eb2c; transform: translateY(-1px); }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+  .btn-danger {
+    background: var(--accent2);
+    color: white;
+    font-size: 12px;
+    padding: 5px 10px;
+  }
+
+  .btn-sm {
+    font-size: 12px;
+    padding: 6px 14px;
+  }
+
+  /* MAIN LAYOUT */
+  .app {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    min-height: calc(100vh - 61px);
+    overflow: hidden;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    padding: 24px;
+    overflow-y: auto;
+    max-height: calc(100vh - 61px);
+  }
+
+  .sidebar-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: var(--accent);
+    margin-bottom: 20px;
+  }
+
+  .section {
+    margin-bottom: 28px;
+  }
+
+  .section-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+
+  /* FORMATION SELECT */
+  .formation-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .formation-btn {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 1px;
+    padding: 9px 6px;
+    background: var(--card);
+    border: 2px solid var(--border);
+    color: var(--text);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .formation-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .formation-btn.active { background: var(--accent); color: #0e1117; border-color: var(--accent); }
+
+  /* TEAM INFO */
+  input[type="text"], input[type="number"], select, textarea {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-family: 'Barlow', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 8px;
+  }
+
+  input[type="text"]:focus, input[type="number"]:focus, select:focus {
+    border-color: var(--accent);
+  }
+
+  select option { background: var(--card); }
+
+  /* PLAYER ROSTER */
+  .roster-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .roster-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .roster-item:hover { border-color: var(--accent); }
+  .roster-item.selected { border-color: var(--accent); background: #252e1a; }
+
+  .roster-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--pitch-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--accent);
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .roster-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+  }
+
+  .roster-info { flex: 1; min-width: 0; }
+
+  .roster-name {
+    font-weight: 700;
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .roster-meta {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .roster-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    color: var(--text-muted);
+    width: 24px;
+    text-align: center;
+  }
+
+  /* ADD PLAYER FORM */
+  .add-player-form {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    display: none;
+  }
+
+  .add-player-form.open { display: block; }
+
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .upload-zone:hover { border-color: var(--accent); }
+
+  .upload-zone input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .upload-icon {
+    font-size: 28px;
+    margin-bottom: 4px;
+  }
+
+  .upload-preview {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin: 0 auto 8px;
+    display: none;
+  }
+
+  .upload-preview.show { display: block; }
+
+  .upload-text { font-size: 13px; color: var(--text-muted); }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  /* PITCH */
+  .pitch-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: var(--bg);
+    gap: 20px;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  .pitch-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    max-width: 480px;
+  }
+
+  .team-name-display {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    letter-spacing: 3px;
+    flex: 1;
+  }
+
+  .formation-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--accent);
+    letter-spacing: 2px;
+  }
+
+  /* THE PITCH */
+  .pitch-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  .pitch {
+    width: 100%;
+    aspect-ratio: 0.68;
+    background: var(--pitch);
+    border-radius: 10px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 60px rgba(0,0,0,0.6);
+  }
+
+  /* Pitch lines */
+
+  .pitch-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* PLAYER ON PITCH */
+  .pitch-player {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    z-index: 10;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .pitch-player:hover { transform: translate(-50%, -50%) scale(1.12); z-index: 20; }
+
+  .pitch-player-avatar {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    border: 3px solid rgba(255,255,255,0.9);
+    background: var(--pitch-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 16px;
+    color: var(--accent);
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+    position: relative;
+  }
+
+  .pitch-player-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .pitch-player-num {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    background: var(--accent);
+    color: #0e1117;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 12px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pitch-player-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    color: white;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.8);
+    text-align: center;
+    white-space: nowrap;
+    max-width: 70px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    background: rgba(0,0,0,0.45);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  .slot-empty .pitch-player-avatar {
+    background: rgba(0,0,0,0.3);
+    border: 2px dashed rgba(255,255,255,0.3);
+    color: rgba(255,255,255,0.4);
+  }
+
+  /* PLAYER MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+    width: 420px;
+    max-width: 95vw;
+    transform: translateY(20px);
+    transition: transform 0.2s;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .modal-overlay.open .modal { transform: translateY(0); }
+
+  .modal-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-close {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 22px;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  .modal-close:hover { color: white; }
+
+  .player-slot-preview {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .player-slot-big-avatar {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: var(--pitch-dark);
+    border: 3px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 28px;
+    color: var(--accent);
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+  }
+
+  .player-slot-big-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .avatar-upload-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    border-radius: 50%;
+    transition: opacity 0.2s;
+    font-size: 11px;
+    color: white;
+    gap: 2px;
+  }
+
+  .player-slot-big-avatar:hover .avatar-upload-overlay { opacity: 1; }
+
+  .player-roster-select {
+    font-size: 13px;
+    color: var(--accent);
+    cursor: pointer;
+    text-decoration: underline;
+    text-align: center;
+    background: none;
+    border: none;
+    font-family: 'Barlow', sans-serif;
+  }
+
+  .modal-field-label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+    margin-top: 12px;
+  }
+
+  .pos-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .pos-badge {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 1px;
+    padding: 5px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text-muted);
+    transition: all 0.15s;
+  }
+
+  .pos-badge:hover { border-color: var(--accent); color: var(--accent); }
+  .pos-badge.active { background: var(--accent); color: #0e1117; border-color: var(--accent); }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  /* DOWNLOAD BAR */
+  .pitch-actions {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    max-width: 420px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--accent);
+    color: #0e1117;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 1px;
+    padding: 12px 22px;
+    border-radius: 8px;
+    z-index: 999;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s;
+    pointer-events: none;
+  }
+
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* RESPONSIVE */
+  @media (max-width: 860px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar { max-height: none; }
+  }
+
+  /* Add player toggle */
+  .add-toggle-btn {
+    width: 100%;
+    background: var(--card);
+    border: 1px dashed var(--border);
+    color: var(--text-muted);
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-align: center;
+    margin-bottom: 8px;
+    transition: all 0.2s;
+  }
+
+  .add-toggle-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .kit-picker {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .kit-color {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.2s;
+  }
+
+  .kit-color.active, .kit-color:hover {
+    border-color: white;
+    transform: scale(1.15);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="#"><span>Squad</span>Builder</a>
+  <div class="header-actions">
+    <button class="btn btn-outline btn-sm" onclick="clearAll()">Clear</button>
+    <button class="btn btn-primary btn-sm" onclick="downloadPitch()">⬇ Download</button>
+  </div>
+</header>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-title">Build Your Squad</div>
+
+    <!-- Team Info -->
+    <div class="section">
+      <div class="section-label">Team Name</div>
+      <input type="text" id="teamNameInput" placeholder="Enter team name..." oninput="updateTeamName()" value="My Dream Team">
+    </div>
+
+    <!-- Kit Color -->
+    <div class="section">
+      <div class="section-label">Kit Color</div>
+      <div class="kit-picker" id="kitPicker">
+        <div class="kit-color active" style="background:#e8ff48" data-color="#e8ff48" onclick="setKitColor(this)"></div>
+        <div class="kit-color" style="background:#ff4848" data-color="#ff4848" onclick="setKitColor(this)"></div>
+        <div class="kit-color" style="background:#4895ef" data-color="#4895ef" onclick="setKitColor(this)"></div>
+        <div class="kit-color" style="background:#ffffff" data-color="#ffffff" onclick="setKitColor(this)"></div>
+        <div class="kit-color" style="background:#ff9f1c" data-color="#ff9f1c" onclick="setKitColor(this)"></div>
+        <div class="kit-color" style="background:#a855f7" data-color="#a855f7" onclick="setKitColor(this)"></div>
+        <div class="kit-color" style="background:#22d3ee" data-color="#22d3ee" onclick="setKitColor(this)"></div>
+        <div class="kit-color" style="background:#f472b6" data-color="#f472b6" onclick="setKitColor(this)"></div>
+      </div>
+    </div>
+
+    <!-- Formation -->
+    <div class="section">
+      <div class="section-label">Formation</div>
+      <div class="formation-grid">
+        <button class="formation-btn" data-f="4-4-2" onclick="setFormation(this)">4-4-2</button>
+        <button class="formation-btn active" data-f="4-3-3" onclick="setFormation(this)">4-3-3</button>
+        <button class="formation-btn" data-f="4-2-3-1" onclick="setFormation(this)">4-2-3-1</button>
+        <button class="formation-btn" data-f="3-5-2" onclick="setFormation(this)">3-5-2</button>
+        <button class="formation-btn" data-f="5-3-2" onclick="setFormation(this)">5-3-2</button>
+        <button class="formation-btn" data-f="4-5-1" onclick="setFormation(this)">4-5-1</button>
+        <button class="formation-btn" data-f="3-4-3" onclick="setFormation(this)">3-4-3</button>
+        <button class="formation-btn" data-f="5-4-1" onclick="setFormation(this)">5-4-1</button>
+        <button class="formation-btn" data-f="4-1-4-1" onclick="setFormation(this)">4-1-4-1</button>
+      </div>
+    </div>
+
+    <!-- Player Roster -->
+    <div class="section">
+      <div class="section-label">Player Roster</div>
+      <button class="add-toggle-btn" onclick="toggleAddForm()">+ Add Player</button>
+      
+      <div class="add-player-form" id="addPlayerForm">
+        <div class="upload-zone" id="uploadZone">
+          <input type="file" accept="image/*" onchange="handleRosterImageUpload(event)">
+          <img id="uploadPreview" class="upload-preview" src="" alt="">
+          <div id="uploadDefault">
+            <div class="upload-icon">📸</div>
+            <div class="upload-text">Upload photo or leave blank</div>
+          </div>
+        </div>
+        <div class="form-row">
+          <input type="text" id="newPlayerName" placeholder="Player name *" style="margin-bottom:0">
+          <input type="number" id="newPlayerNumber" placeholder="#" min="1" max="99" style="margin-bottom:0">
+        </div>
+        <div style="height:8px"></div>
+        <input type="text" id="newPlayerPosition" placeholder="Position (e.g. ST, CM, GK)">
+        <div style="display:flex;gap:8px;margin-top:4px">
+          <button class="btn btn-primary" style="flex:1;font-size:13px;padding:8px" onclick="addPlayer()">Add to Roster</button>
+          <button class="btn btn-outline" style="font-size:13px;padding:8px" onclick="toggleAddForm()">Cancel</button>
+        </div>
+      </div>
+
+      <div class="roster-list" id="rosterList"></div>
+    </div>
+  </aside>
+
+  <!-- PITCH AREA -->
+  <main class="pitch-area">
+    <div class="pitch-header">
+      <div class="team-name-display" id="teamNameDisplay">My Dream Team</div>
+      <div class="formation-label" id="formationLabel">4-3-3</div>
+    </div>
+
+    <div class="pitch-wrapper">
+      <div class="pitch" id="pitch">
+        <!-- Pitch SVG lines -->
+        <svg class="pitch-svg" viewBox="0 0 100 147" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+          <!-- outer border -->
+          <rect x="2" y="2" width="96" height="143" stroke="rgba(255,255,255,0.7)" stroke-width="0.8" fill="none"/>
+          <!-- center line -->
+          <line x1="2" y1="73.5" x2="98" y2="73.5" stroke="rgba(255,255,255,0.7)" stroke-width="0.7"/>
+          <!-- center circle -->
+          <circle cx="50" cy="73.5" r="14" stroke="rgba(255,255,255,0.7)" stroke-width="0.7" fill="none"/>
+          <circle cx="50" cy="73.5" r="0.8" fill="rgba(255,255,255,0.7)"/>
+          <!-- penalty box top -->
+          <rect x="25" y="2" width="50" height="24" stroke="rgba(255,255,255,0.7)" stroke-width="0.7" fill="none"/>
+          <!-- goal box top -->
+          <rect x="35" y="2" width="30" height="12" stroke="rgba(255,255,255,0.7)" stroke-width="0.7" fill="none"/>
+          <!-- penalty spot top -->
+          <circle cx="50" cy="19" r="0.8" fill="rgba(255,255,255,0.7)"/>
+          <!-- penalty box bottom -->
+          <rect x="25" y="121" width="50" height="24" stroke="rgba(255,255,255,0.7)" stroke-width="0.7" fill="none"/>
+          <!-- goal box bottom -->
+          <rect x="35" y="133" width="30" height="12" stroke="rgba(255,255,255,0.7)" stroke-width="0.7" fill="none"/>
+          <!-- penalty spot bottom -->
+          <circle cx="50" cy="128" r="0.8" fill="rgba(255,255,255,0.7)"/>
+          <!-- goal top -->
+          <rect x="38" y="0" width="24" height="3" stroke="rgba(255,255,255,0.5)" stroke-width="0.6" fill="rgba(255,255,255,0.1)"/>
+          <!-- goal bottom -->
+          <rect x="38" y="144" width="24" height="3" stroke="rgba(255,255,255,0.5)" stroke-width="0.6" fill="rgba(255,255,255,0.1)"/>
+          <!-- corner arcs -->
+          <path d="M2 8 A6 6 0 0 1 8 2" stroke="rgba(255,255,255,0.7)" stroke-width="0.7" fill="none"/>
+          <path d="M92 2 A6 6 0 0 1 98 8" stroke="rgba(255,255,255,0.7)" stroke-width="0.7" fill="none"/>
+          <path d="M98 139 A6 6 0 0 1 92 145" stroke="rgba(255,255,255,0.7)" stroke-width="0.7" fill="none"/>
+          <path d="M8 145 A6 6 0 0 1 2 139" stroke="rgba(255,255,255,0.7)" stroke-width="0.7" fill="none"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="pitch-actions">
+      <button class="btn btn-outline" onclick="downloadPitch()">⬇ Download PNG</button>
+      <button class="btn btn-outline" onclick="resetFormation()">↺ Reset Players</button>
+    </div>
+  </main>
+</div>
+
+<!-- PLAYER MODAL -->
+<div class="modal-overlay" id="playerModal">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="modalTitle">Edit Player</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+
+    <div class="player-slot-preview">
+      <div class="player-slot-big-avatar" id="bigAvatar" onclick="triggerAvatarUpload()">
+        <span id="bigAvatarInitials">?</span>
+        <img id="bigAvatarImg" src="" style="display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
+        <div class="avatar-upload-overlay">
+          <span>📷</span>
+          <span style="font-size:10px">Change</span>
+        </div>
+        <input type="file" id="avatarFileInput" accept="image/*" style="display:none" onchange="handleAvatarUpload(event)">
+      </div>
+      <div style="font-size:12px;color:var(--text-muted)">Click to upload photo</div>
+    </div>
+
+    <div class="modal-field-label">Player Name</div>
+    <input type="text" id="modalName" placeholder="Enter player name" oninput="updateInitials()">
+
+    <div class="modal-field-label">Jersey Number</div>
+    <input type="number" id="modalNumber" placeholder="1-99" min="1" max="99">
+
+    <div class="modal-field-label">Position</div>
+    <div class="pos-badges" id="posBadges">
+      <span class="pos-badge" onclick="selectPos(this)">GK</span>
+      <span class="pos-badge" onclick="selectPos(this)">CB</span>
+      <span class="pos-badge" onclick="selectPos(this)">LB</span>
+      <span class="pos-badge" onclick="selectPos(this)">RB</span>
+      <span class="pos-badge" onclick="selectPos(this)">LWB</span>
+      <span class="pos-badge" onclick="selectPos(this)">RWB</span>
+      <span class="pos-badge" onclick="selectPos(this)">CDM</span>
+      <span class="pos-badge" onclick="selectPos(this)">CM</span>
+      <span class="pos-badge" onclick="selectPos(this)">CAM</span>
+      <span class="pos-badge" onclick="selectPos(this)">LM</span>
+      <span class="pos-badge" onclick="selectPos(this)">RM</span>
+      <span class="pos-badge" onclick="selectPos(this)">LW</span>
+      <span class="pos-badge" onclick="selectPos(this)">RW</span>
+      <span class="pos-badge" onclick="selectPos(this)">CF</span>
+      <span class="pos-badge" onclick="selectPos(this)">ST</span>
+    </div>
+
+    <div class="modal-field-label">From Roster</div>
+    <select id="rosterSelect" onchange="assignFromRoster()">
+      <option value="">— Select a roster player —</option>
+    </select>
+
+    <div class="modal-actions">
+      <button class="btn btn-primary" style="flex:1" onclick="savePlayer()">Save Player</button>
+      <button class="btn btn-danger" onclick="clearSlot()">Clear Slot</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// State
+let kitColor = '#e8ff48';
+let currentFormation = '4-3-3';
+let currentSlotIndex = null;
+let players = {}; // {slotIndex: {name, number, position, imgSrc}}
+let roster = []; // array of player objects
+let tempAvatarSrc = null;
+
+// Formations: positions as [x%, y%] percent of pitch
+const FORMATIONS = {
+  '4-4-2': [
+    [50, 92], // GK
+    [20,72],[40,72],[60,72],[80,72], // DEF
+    [20,50],[40,50],[60,50],[80,50], // MID
+    [35,28],[65,28], // FWD
+  ],
+  '4-3-3': [
+    [50, 92], // GK
+    [18,70],[38,72],[62,72],[82,70], // DEF
+    [28,48],[50,44],[72,48], // MID
+    [22,22],[50,18],[78,22], // FWD
+  ],
+  '4-2-3-1': [
+    [50, 92],
+    [18,70],[38,72],[62,72],[82,70],
+    [32,56],[68,56],
+    [20,36],[50,32],[80,36],
+    [50,14],
+  ],
+  '3-5-2': [
+    [50,92],
+    [25,72],[50,70],[75,72],
+    [12,50],[32,46],[52,44],[70,46],[88,50],
+    [35,22],[65,22],
+  ],
+  '5-3-2': [
+    [50,92],
+    [12,72],[30,68],[50,66],[70,68],[88,72],
+    [28,46],[50,42],[72,46],
+    [35,22],[65,22],
+  ],
+  '4-5-1': [
+    [50,92],
+    [18,70],[38,72],[62,72],[82,70],
+    [12,46],[32,44],[52,42],[72,44],[88,46],
+    [50,16],
+  ],
+  '3-4-3': [
+    [50,92],
+    [25,72],[50,70],[75,72],
+    [18,50],[42,48],[58,48],[82,50],
+    [22,22],[50,18],[78,22],
+  ],
+  '5-4-1': [
+    [50,92],
+    [12,72],[30,68],[50,66],[70,68],[88,72],
+    [18,48],[40,46],[60,46],[82,48],
+    [50,18],
+  ],
+  '4-1-4-1': [
+    [50,92],
+    [18,70],[38,72],[62,72],[82,70],
+    [50,56],
+    [15,40],[38,38],[62,38],[85,40],
+    [50,16],
+  ],
+};
+
+function getInitials(name) {
+  if (!name || !name.trim()) return '?';
+  const parts = name.trim().split(' ');
+  if (parts.length >= 2) return (parts[0][0] + parts[parts.length-1][0]).toUpperCase();
+  return name.trim().substring(0, 2).toUpperCase();
+}
+
+function setKitColor(el) {
+  document.querySelectorAll('.kit-color').forEach(k => k.classList.remove('active'));
+  el.classList.add('active');
+  kitColor = el.dataset.color;
+  renderPitch();
+}
+
+function updateTeamName() {
+  document.getElementById('teamNameDisplay').textContent = document.getElementById('teamNameInput').value || 'My Team';
+}
+
+function setFormation(btn) {
+  document.querySelectorAll('.formation-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentFormation = btn.dataset.f;
+  document.getElementById('formationLabel').textContent = currentFormation;
+  renderPitch();
+}
+
+function renderPitch() {
+  const pitch = document.getElementById('pitch');
+  // Remove old players
+  pitch.querySelectorAll('.pitch-player').forEach(p => p.remove());
+
+  const positions = FORMATIONS[currentFormation];
+  positions.forEach((pos, i) => {
+    const player = players[i];
+    const el = document.createElement('div');
+    el.className = 'pitch-player' + (!player || !player.name ? ' slot-empty' : '');
+    el.style.left = pos[0] + '%';
+    el.style.top = pos[1] + '%';
+    el.onclick = () => openModal(i);
+
+    const avatar = document.createElement('div');
+    avatar.className = 'pitch-player-avatar';
+    avatar.style.borderColor = kitColor;
+
+    const numBadge = document.createElement('div');
+    numBadge.className = 'pitch-player-num';
+    numBadge.style.background = kitColor;
+    numBadge.style.color = isLight(kitColor) ? '#0e1117' : '#fff';
+    numBadge.textContent = player?.number || (i + 1);
+
+    if (player?.imgSrc) {
+      const img = document.createElement('img');
+      img.src = player.imgSrc;
+      img.alt = player.name;
+      avatar.appendChild(img);
+    } else {
+      avatar.textContent = player?.name ? getInitials(player.name) : '+';
+      avatar.style.color = kitColor;
+    }
+
+    avatar.appendChild(numBadge);
+
+    const nameTag = document.createElement('div');
+    nameTag.className = 'pitch-player-name';
+    nameTag.textContent = player?.name || 'Add Player';
+
+    el.appendChild(avatar);
+    el.appendChild(nameTag);
+    pitch.appendChild(el);
+  });
+}
+
+function isLight(hex) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return (r*299 + g*587 + b*114) / 1000 > 128;
+}
+
+// MODAL
+function openModal(slotIndex) {
+  currentSlotIndex = slotIndex;
+  tempAvatarSrc = players[slotIndex]?.imgSrc || null;
+
+  const player = players[slotIndex] || {};
+  document.getElementById('modalName').value = player.name || '';
+  document.getElementById('modalNumber').value = player.number || (slotIndex + 1);
+  document.getElementById('modalTitle').textContent = 'Slot ' + (slotIndex + 1) + ' — ' + currentFormation;
+
+  updateInitials();
+  updateBigAvatar();
+
+  // Position badges
+  document.querySelectorAll('.pos-badge').forEach(b => {
+    b.classList.toggle('active', b.textContent === player.position);
+  });
+
+  // Roster select
+  const sel = document.getElementById('rosterSelect');
+  sel.innerHTML = '<option value="">— Select a roster player —</option>';
+  roster.forEach((r, ri) => {
+    const opt = document.createElement('option');
+    opt.value = ri;
+    opt.textContent = (r.number ? '#' + r.number + ' ' : '') + r.name + (r.position ? ' (' + r.position + ')' : '');
+    sel.appendChild(opt);
+  });
+
+  document.getElementById('playerModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('playerModal').classList.remove('open');
+  tempAvatarSrc = null;
+}
+
+function updateInitials() {
+  const name = document.getElementById('modalName').value;
+  if (!tempAvatarSrc) {
+    document.getElementById('bigAvatarInitials').textContent = getInitials(name) || '?';
+    document.getElementById('bigAvatarImg').style.display = 'none';
+    document.getElementById('bigAvatarInitials').style.display = '';
+  }
+}
+
+function updateBigAvatar() {
+  if (tempAvatarSrc) {
+    document.getElementById('bigAvatarImg').src = tempAvatarSrc;
+    document.getElementById('bigAvatarImg').style.display = 'block';
+    document.getElementById('bigAvatarInitials').style.display = 'none';
+  } else {
+    document.getElementById('bigAvatarImg').style.display = 'none';
+    document.getElementById('bigAvatarInitials').style.display = '';
+    updateInitials();
+  }
+}
+
+function triggerAvatarUpload() {
+  document.getElementById('avatarFileInput').click();
+}
+
+function handleAvatarUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    tempAvatarSrc = ev.target.result;
+    updateBigAvatar();
+  };
+  reader.readAsDataURL(file);
+}
+
+function selectPos(el) {
+  document.querySelectorAll('.pos-badge').forEach(b => b.classList.remove('active'));
+  el.classList.toggle('active', true);
+}
+
+function assignFromRoster() {
+  const sel = document.getElementById('rosterSelect');
+  const idx = sel.value;
+  if (idx === '') return;
+  const r = roster[parseInt(idx)];
+  document.getElementById('modalName').value = r.name;
+  document.getElementById('modalNumber').value = r.number || '';
+  tempAvatarSrc = r.imgSrc || null;
+  updateBigAvatar();
+  document.querySelectorAll('.pos-badge').forEach(b => {
+    b.classList.toggle('active', b.textContent === r.position);
+  });
+}
+
+function savePlayer() {
+  const name = document.getElementById('modalName').value.trim();
+  if (!name) { showToast('Enter a player name!'); return; }
+  const number = document.getElementById('modalNumber').value;
+  const pos = document.querySelector('.pos-badge.active')?.textContent || '';
+
+  players[currentSlotIndex] = { name, number, position: pos, imgSrc: tempAvatarSrc };
+  renderPitch();
+  closeModal();
+  showToast('Player saved!');
+}
+
+function clearSlot() {
+  delete players[currentSlotIndex];
+  renderPitch();
+  closeModal();
+}
+
+// ROSTER
+let addFormOpen = false;
+let rosterImageSrc = null;
+
+function toggleAddForm() {
+  addFormOpen = !addFormOpen;
+  document.getElementById('addPlayerForm').classList.toggle('open', addFormOpen);
+  if (!addFormOpen) {
+    document.getElementById('newPlayerName').value = '';
+    document.getElementById('newPlayerNumber').value = '';
+    document.getElementById('newPlayerPosition').value = '';
+    document.getElementById('uploadPreview').classList.remove('show');
+    document.getElementById('uploadDefault').style.display = '';
+    rosterImageSrc = null;
+  }
+}
+
+function handleRosterImageUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    rosterImageSrc = ev.target.result;
+    const prev = document.getElementById('uploadPreview');
+    prev.src = ev.target.result;
+    prev.classList.add('show');
+    document.getElementById('uploadDefault').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+
+function addPlayer() {
+  const name = document.getElementById('newPlayerName').value.trim();
+  if (!name) { showToast('Enter a player name!'); return; }
+  const number = document.getElementById('newPlayerNumber').value;
+  const position = document.getElementById('newPlayerPosition').value.toUpperCase();
+  roster.push({ name, number, position, imgSrc: rosterImageSrc });
+  renderRoster();
+  toggleAddForm();
+  showToast('Player added to roster!');
+}
+
+function renderRoster() {
+  const list = document.getElementById('rosterList');
+  list.innerHTML = '';
+  roster.forEach((p, i) => {
+    const item = document.createElement('div');
+    item.className = 'roster-item';
+    item.innerHTML = `
+      <div class="roster-num">${p.number || i+1}</div>
+      <div class="roster-avatar">
+        ${p.imgSrc ? `<img src="${p.imgSrc}" alt="">` : getInitials(p.name)}
+      </div>
+      <div class="roster-info">
+        <div class="roster-name">${p.name}</div>
+        <div class="roster-meta">${p.position || 'No position'}</div>
+      </div>
+      <button class="btn btn-danger" style="font-size:11px;padding:4px 8px" onclick="removeRosterPlayer(${i},event)">✕</button>
+    `;
+    list.appendChild(item);
+  });
+}
+
+function removeRosterPlayer(i, e) {
+  e.stopPropagation();
+  roster.splice(i, 1);
+  renderRoster();
+}
+
+function clearAll() {
+  if (!confirm('Clear all players from the pitch?')) return;
+  players = {};
+  renderPitch();
+}
+
+function resetFormation() {
+  players = {};
+  renderPitch();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+async function downloadPitch() {
+  // Use html2canvas-like approach with canvas
+  const pitch = document.getElementById('pitch');
+  const rect = pitch.getBoundingClientRect();
+  
+  // Build canvas
+  const canvas = document.createElement('canvas');
+  const scale = 2;
+  canvas.width = rect.width * scale;
+  canvas.height = rect.height * scale;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(scale, scale);
+
+  // Background
+  ctx.fillStyle = '#2d6a34';
+  ctx.fillRect(0,0,rect.width, rect.height);
+
+  // Stripes
+  const stripeH = rect.height / 10;
+  for (let i = 0; i < 10; i++) {
+    if (i % 2 === 0) {
+      ctx.fillStyle = 'rgba(0,0,0,0.06)';
+      ctx.fillRect(0, i * stripeH, rect.width, stripeH);
+    }
+  }
+
+  // Lines
+  ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+  ctx.lineWidth = 1.5;
+  const m = rect.width * 0.05;
+  const w = rect.width * 0.9;
+  const h = rect.height * 0.9;
+  const ox = rect.width * 0.05;
+  const oy = rect.height * 0.033;
+
+  ctx.strokeRect(ox, oy, w, h);
+  ctx.beginPath(); ctx.moveTo(ox, rect.height/2); ctx.lineTo(ox+w, rect.height/2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(rect.width/2, rect.height/2, rect.width*0.14, 0, Math.PI*2); ctx.stroke();
+
+  // Team name at top
+  ctx.fillStyle = 'rgba(0,0,0,0.5)';
+  ctx.fillRect(0, 0, rect.width, 32);
+  ctx.fillStyle = 'white';
+  ctx.font = `bold 18px 'Barlow Condensed', sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.fillText(document.getElementById('teamNameInput').value || 'My Team', rect.width/2, 22);
+
+  // Players
+  const positions = FORMATIONS[currentFormation];
+  for (let i = 0; i < positions.length; i++) {
+    const pos = positions[i];
+    const player = players[i];
+    const x = rect.width * pos[0] / 100;
+    const y = rect.height * pos[1] / 100;
+    const r = 22;
+
+    // Circle
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI*2);
+    ctx.fillStyle = player?.imgSrc ? '#1e4d26' : '#1e4d26';
+    ctx.fill();
+    ctx.strokeStyle = kitColor;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    if (player?.imgSrc) {
+      try {
+        const img = new Image();
+        img.src = player.imgSrc;
+        await new Promise(res => { img.onload = res; img.onerror = res; });
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(x, y, r-1, 0, Math.PI*2);
+        ctx.clip();
+        ctx.drawImage(img, x-r, y-r, r*2, r*2);
+        ctx.restore();
+      } catch(e){}
+    } else {
+      const initials = player?.name ? getInitials(player.name) : '+';
+      ctx.fillStyle = kitColor;
+      ctx.font = `bold 14px 'Barlow Condensed', sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(initials, x, y);
+    }
+
+    // Number badge
+    const num = player?.number || (i+1);
+    ctx.beginPath();
+    ctx.arc(x+r*0.65, y-r*0.65, 8, 0, Math.PI*2);
+    ctx.fillStyle = kitColor;
+    ctx.fill();
+    ctx.fillStyle = isLight(kitColor) ? '#0e1117' : '#fff';
+    ctx.font = 'bold 9px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(num, x+r*0.65, y-r*0.65);
+
+    // Name
+    const name = player?.name || '';
+    if (name) {
+      ctx.fillStyle = 'rgba(0,0,0,0.55)';
+      const tw = ctx.measureText(name).width + 10;
+      ctx.fillRect(x - tw/2, y + r + 2, tw, 16);
+      ctx.fillStyle = 'white';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText(name, x, y + r + 4);
+    }
+  }
+
+  // Download
+  const link = document.createElement('a');
+  link.download = 'squad-formation.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+  showToast('Formation downloaded!');
+}
+
+// Close modal on overlay click
+document.getElementById('playerModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// Init
+renderPitch();
+</script>
+</body>
+</html>
