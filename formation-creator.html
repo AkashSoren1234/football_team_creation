@@ -685,6 +685,29 @@
     border-color: white;
     transform: scale(1.15);
   }
+
+  .team-size-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+  }
+
+  .size-btn {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    padding: 8px 4px;
+    background: var(--card);
+    border: 2px solid var(--border);
+    color: var(--text);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .size-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .size-btn.active { background: var(--accent); color: #0e1117; border-color: var(--accent); }
 </style>
 </head>
 <body>
@@ -725,19 +748,25 @@
       </div>
     </div>
 
+    <!-- Team Size -->
+    <div class="section">
+      <div class="section-label">Players Per Team</div>
+      <div class="team-size-grid">
+        <button class="size-btn" data-size="5" onclick="setTeamSize(this)">5</button>
+        <button class="size-btn" data-size="6" onclick="setTeamSize(this)">6</button>
+        <button class="size-btn" data-size="7" onclick="setTeamSize(this)">7</button>
+        <button class="size-btn" data-size="8" onclick="setTeamSize(this)">8</button>
+        <button class="size-btn" data-size="9" onclick="setTeamSize(this)">9</button>
+        <button class="size-btn" data-size="10" onclick="setTeamSize(this)">10</button>
+        <button class="size-btn active" data-size="11" onclick="setTeamSize(this)">11</button>
+      </div>
+    </div>
+
     <!-- Formation -->
     <div class="section">
       <div class="section-label">Formation</div>
-      <div class="formation-grid">
-        <button class="formation-btn" data-f="4-4-2" onclick="setFormation(this)">4-4-2</button>
-        <button class="formation-btn active" data-f="4-3-3" onclick="setFormation(this)">4-3-3</button>
-        <button class="formation-btn" data-f="4-2-3-1" onclick="setFormation(this)">4-2-3-1</button>
-        <button class="formation-btn" data-f="3-5-2" onclick="setFormation(this)">3-5-2</button>
-        <button class="formation-btn" data-f="5-3-2" onclick="setFormation(this)">5-3-2</button>
-        <button class="formation-btn" data-f="4-5-1" onclick="setFormation(this)">4-5-1</button>
-        <button class="formation-btn" data-f="3-4-3" onclick="setFormation(this)">3-4-3</button>
-        <button class="formation-btn" data-f="5-4-1" onclick="setFormation(this)">5-4-1</button>
-        <button class="formation-btn" data-f="4-1-4-1" onclick="setFormation(this)">4-1-4-1</button>
+      <div class="formation-grid" id="formationGrid">
+        <!-- dynamically populated by renderFormationGrid() -->
       </div>
     </div>
 
@@ -886,6 +915,7 @@
 // State
 let kitColor = '#e8ff48';
 let currentFormation = '4-3-3';
+let teamSize = 11;
 let currentSlotIndex = null;
 let players = {}; // {slotIndex: {name, number, position, imgSrc}}
 let roster = []; // array of player objects
@@ -893,6 +923,7 @@ let tempAvatarSrc = null;
 
 // Formations: positions as [x%, y%] percent of pitch
 const FORMATIONS = {
+  // ── 11-player ──────────────────────────────────────────────────────────────
   '4-4-2': [
     [50, 92], // GK
     [20,72],[40,72],[60,72],[80,72], // DEF
@@ -900,10 +931,10 @@ const FORMATIONS = {
     [35,28],[65,28], // FWD
   ],
   '4-3-3': [
-    [50, 92], // GK
-    [18,70],[38,72],[62,72],[82,70], // DEF
-    [28,48],[50,44],[72,48], // MID
-    [22,22],[50,18],[78,22], // FWD
+    [50, 92],
+    [18,70],[38,72],[62,72],[82,70],
+    [28,48],[50,44],[72,48],
+    [22,22],[50,18],[78,22],
   ],
   '4-2-3-1': [
     [50, 92],
@@ -949,6 +980,141 @@ const FORMATIONS = {
     [15,40],[38,38],[62,38],[85,40],
     [50,16],
   ],
+  // ── 10-player ──────────────────────────────────────────────────────────────
+  'p10_3-4-2': [
+    [50,92],
+    [20,72],[50,70],[80,72],
+    [16,50],[38,46],[62,46],[84,50],
+    [35,22],[65,22],
+  ],
+  'p10_4-3-2': [
+    [50,92],
+    [15,72],[35,70],[65,70],[85,72],
+    [25,50],[50,46],[75,50],
+    [35,22],[65,22],
+  ],
+  'p10_3-3-3': [
+    [50,92],
+    [20,72],[50,70],[80,72],
+    [22,50],[50,46],[78,50],
+    [20,22],[50,18],[80,22],
+  ],
+  // ── 9-player ───────────────────────────────────────────────────────────────
+  'p9_3-4-1': [
+    [50,92],
+    [20,72],[50,70],[80,72],
+    [16,50],[38,46],[62,46],[84,50],
+    [50,20],
+  ],
+  'p9_3-3-2': [
+    [50,92],
+    [20,72],[50,70],[80,72],
+    [22,50],[50,46],[78,50],
+    [35,22],[65,22],
+  ],
+  'p9_4-3-1': [
+    [50,92],
+    [15,72],[35,70],[65,70],[85,72],
+    [22,50],[50,46],[78,50],
+    [50,20],
+  ],
+  // ── 8-player ───────────────────────────────────────────────────────────────
+  'p8_3-3-1': [
+    [50,92],
+    [20,72],[50,70],[80,72],
+    [22,50],[50,46],[78,50],
+    [50,20],
+  ],
+  'p8_3-2-2': [
+    [50,92],
+    [20,72],[50,70],[80,72],
+    [35,50],[65,50],
+    [30,22],[70,22],
+  ],
+  'p8_2-4-1': [
+    [50,92],
+    [28,72],[72,72],
+    [16,50],[38,46],[62,46],[84,50],
+    [50,20],
+  ],
+  // ── 7-player ───────────────────────────────────────────────────────────────
+  'p7_2-3-1': [
+    [50,92],
+    [28,72],[72,72],
+    [20,50],[50,46],[80,50],
+    [50,22],
+  ],
+  'p7_3-2-1': [
+    [50,92],
+    [20,72],[50,70],[80,72],
+    [32,50],[68,50],
+    [50,22],
+  ],
+  'p7_2-2-2': [
+    [50,92],
+    [30,72],[70,72],
+    [30,50],[70,50],
+    [30,22],[70,22],
+  ],
+  // ── 6-player ───────────────────────────────────────────────────────────────
+  'p6_2-2-1': [
+    [50,92],
+    [30,72],[70,72],
+    [30,50],[70,50],
+    [50,22],
+  ],
+  'p6_1-3-1': [
+    [50,92],
+    [50,72],
+    [20,50],[50,46],[80,50],
+    [50,22],
+  ],
+  'p6_2-1-2': [
+    [50,92],
+    [30,72],[70,72],
+    [50,50],
+    [30,22],[70,22],
+  ],
+  // ── 5-player ───────────────────────────────────────────────────────────────
+  'p5_1-2-1': [
+    [50,92],
+    [50,70],
+    [30,48],[70,48],
+    [50,20],
+  ],
+  'p5_2-1-1': [
+    [50,92],
+    [30,72],[70,72],
+    [50,50],
+    [50,22],
+  ],
+  'p5_1-1-2': [
+    [50,92],
+    [50,72],
+    [50,50],
+    [30,22],[70,22],
+  ],
+};
+
+// Which formations are available per team size
+const FORMATIONS_BY_SIZE = {
+  5:  ['p5_1-2-1', 'p5_2-1-1', 'p5_1-1-2'],
+  6:  ['p6_2-2-1', 'p6_1-3-1', 'p6_2-1-2'],
+  7:  ['p7_2-3-1', 'p7_3-2-1', 'p7_2-2-2'],
+  8:  ['p8_3-3-1', 'p8_3-2-2', 'p8_2-4-1'],
+  9:  ['p9_3-4-1', 'p9_3-3-2', 'p9_4-3-1'],
+  10: ['p10_3-4-2', 'p10_4-3-2', 'p10_3-3-3'],
+  11: ['4-4-2', '4-3-3', '4-2-3-1', '3-5-2', '5-3-2', '4-5-1', '3-4-3', '5-4-1', '4-1-4-1'],
+};
+
+// Display label for each formation key (11-player keys are already clean)
+const FORMATION_LABELS = {
+  'p5_1-2-1': '1-2-1', 'p5_2-1-1': '2-1-1', 'p5_1-1-2': '1-1-2',
+  'p6_2-2-1': '2-2-1', 'p6_1-3-1': '1-3-1', 'p6_2-1-2': '2-1-2',
+  'p7_2-3-1': '2-3-1', 'p7_3-2-1': '3-2-1', 'p7_2-2-2': '2-2-2',
+  'p8_3-3-1': '3-3-1', 'p8_3-2-2': '3-2-2', 'p8_2-4-1': '2-4-1',
+  'p9_3-4-1': '3-4-1', 'p9_3-3-2': '3-3-2', 'p9_4-3-1': '4-3-1',
+  'p10_3-4-2': '3-4-2', 'p10_4-3-2': '4-3-2', 'p10_3-3-3': '3-3-3',
 };
 
 function getInitials(name) {
@@ -969,11 +1135,43 @@ function updateTeamName() {
   document.getElementById('teamNameDisplay').textContent = document.getElementById('teamNameInput').value || 'My Team';
 }
 
+function setTeamSize(btn) {
+  document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  teamSize = parseInt(btn.dataset.size);
+  players = {};
+  renderFormationGrid();
+}
+
+function renderFormationGrid() {
+  const grid = document.getElementById('formationGrid');
+  const formations = FORMATIONS_BY_SIZE[teamSize];
+  grid.innerHTML = '';
+
+  // If current formation doesn't belong to this team size, reset to first
+  if (!formations.includes(currentFormation)) {
+    currentFormation = formations[0];
+  }
+
+  formations.forEach(key => {
+    const label = FORMATION_LABELS[key] || key;
+    const btn = document.createElement('button');
+    btn.className = 'formation-btn' + (key === currentFormation ? ' active' : '');
+    btn.dataset.f = key;
+    btn.textContent = label;
+    btn.onclick = function() { setFormation(this); };
+    grid.appendChild(btn);
+  });
+
+  document.getElementById('formationLabel').textContent = FORMATION_LABELS[currentFormation] || currentFormation;
+  renderPitch();
+}
+
 function setFormation(btn) {
   document.querySelectorAll('.formation-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   currentFormation = btn.dataset.f;
-  document.getElementById('formationLabel').textContent = currentFormation;
+  document.getElementById('formationLabel').textContent = FORMATION_LABELS[currentFormation] || currentFormation;
   renderPitch();
 }
 
@@ -1350,7 +1548,7 @@ document.getElementById('playerModal').addEventListener('click', function(e) {
 });
 
 // Init
-renderPitch();
+renderFormationGrid();
 </script>
 </body>
 </html>
