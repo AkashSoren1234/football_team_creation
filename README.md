@@ -14,7 +14,15 @@ SquadBuilder is a lightweight, zero-dependency web app that lets football fans, 
 
 ## Features
 
-- **9 formations** — 4-4-2, 4-3-3, 4-2-3-1, 3-5-2, 5-3-2, 4-5-1, 3-4-3, 5-4-1, 4-1-4-1
+- **Multi-format team sizes** — supports 5v5, 6v6, 7v7, 8v8, 9v9, 10v10, and 11v11
+- **27 formations across all sizes:**
+  - **5 players** — 1-2-1, 2-1-1, 1-1-2
+  - **6 players** — 2-2-1, 1-3-1, 2-1-2
+  - **7 players** — 2-3-1, 3-2-1, 2-2-2
+  - **8 players** — 3-3-1, 3-2-2, 2-4-1
+  - **9 players** — 3-4-1, 3-3-2, 4-3-1
+  - **10 players** — 3-4-2, 4-3-2, 3-3-3
+  - **11 players** — 4-4-2, 4-3-3, 4-2-3-1, 3-5-2, 5-3-2, 4-5-1, 3-4-3, 5-4-1, 4-1-4-1
 - **Kit color picker** — 8 kit colors applied across all player avatars
 - **Player roster** — add players with name, jersey number, position, and optional photo
 - **Player photos** — upload a photo per player; initials shown as fallback
@@ -27,10 +35,11 @@ SquadBuilder is a lightweight, zero-dependency web app that lets football fans, 
 
 1. Open the [live site](https://akashsoren1234.github.io/football_team_creation/) or `formation-creator.html` locally
 2. Enter your team name and pick a kit color
-3. Select a formation from the sidebar
-4. Click **+ Add Player** to build your roster
-5. Click any slot on the pitch to assign a player
-6. Hit **⬇ Download PNG** to save your formation
+3. Select the **Players Per Team** count (5–11)
+4. Select a formation from the sidebar
+5. Click **+ Add Player** to build your roster
+6. Click any slot on the pitch to assign a player
+7. Hit **⬇ Download PNG** to save your formation
 
 ---
 
